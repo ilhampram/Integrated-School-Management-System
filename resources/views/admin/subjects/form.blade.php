@@ -1,0 +1,11 @@
+@extends('layouts.app')
+
+@section('title', $subject->exists ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran')
+
+@section('content')
+    <div class="mb-7"><a href="{{ route('admin.subjects.index') }}" class="text-sm font-medium text-[#527064] hover:text-[#205640]">← Mata pelajaran</a><h1 class="mt-3 text-3xl font-semibold text-[#173b31]">{{ $subject->exists ? 'Edit mata pelajaran' : 'Tambah mata pelajaran' }}</h1></div>
+    <form method="POST" action="{{ $subject->exists ? route('admin.subjects.update', $subject) : route('admin.subjects.store') }}" class="max-w-2xl border-y border-[#dce5dc] bg-white px-5 py-6 sm:px-8">@csrf @if ($subject->exists) @method('PUT') @endif
+        <div class="grid gap-5 sm:grid-cols-2"><div><label for="subject_code" class="mb-2 block text-sm font-medium text-[#273a31]">Kode mata pelajaran</label><input id="subject_code" name="subject_code" value="{{ old('subject_code', $subject->subject_code) }}" required maxlength="50" placeholder="Contoh: MTK" class="w-full rounded-md border border-[#cbd7ce] px-3.5 py-2.5 text-sm focus:border-[#2d7057] focus:outline-none focus:ring-2 focus:ring-[#2d7057]/20">@error('subject_code')<p class="mt-1 text-sm text-[#a13d32]">{{ $message }}</p>@enderror</div><div><label for="subject_name" class="mb-2 block text-sm font-medium text-[#273a31]">Nama mata pelajaran</label><input id="subject_name" name="subject_name" value="{{ old('subject_name', $subject->subject_name) }}" required maxlength="255" placeholder="Contoh: Matematika" class="w-full rounded-md border border-[#cbd7ce] px-3.5 py-2.5 text-sm focus:border-[#2d7057] focus:outline-none focus:ring-2 focus:ring-[#2d7057]/20">@error('subject_name')<p class="mt-1 text-sm text-[#a13d32]">{{ $message }}</p>@enderror</div></div>
+        <div class="mt-7 flex gap-3 border-t border-[#e7ede7] pt-5"><button class="rounded-md bg-[#205640] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#173b31]">{{ $subject->exists ? 'Simpan perubahan' : 'Buat mata pelajaran' }}</button><a href="{{ route('admin.subjects.index') }}" class="rounded-md border border-[#cbd7ce] px-4 py-2.5 text-sm font-medium text-[#365346] hover:bg-[#f5f8f4]">Batal</a></div>
+    </form>
+@endsection
