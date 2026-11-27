@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" class="w-full h-full">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b4d3e" />
+      <stop offset="50%" stop-color="#12382c" />
+      <stop offset="100%" stop-color="#09221a" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="35%" stop-color="#facc15" />
+      <stop offset="70%" stop-color="#eab308" />
+      <stop offset="100%" stop-color="#a16207" />
+    </linearGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef9c3" />
+      <stop offset="50%" stop-color="#eab308" />
+      <stop offset="100%" stop-color="#854d0e" />
+    </linearGradient>
+    <linearGradient id="flameGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="40%" stop-color="#ea580c" />
+      <stop offset="75%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+    <linearGradient id="bookGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <!-- Outer Pentagon Shield Shadow & Base -->
+  <g filter="url(#glow)">
+    <!-- Shield Outer Gold Rim -->
+    <path d="M 120 12 L 218 68 L 186 182 L 120 220 L 54 182 L 22 68 Z" fill="url(#goldRim)" stroke="#78350f" stroke-width="2" stroke-linejoin="round" />
+    <!-- Shield Inner Inset -->
+    <path d="M 120 18 L 210 70 L 180 176 L 120 212 L 60 176 L 30 70 Z" fill="#0b241c" />
+    <!-- Shield Main Background -->
+    <path d="M 120 22 L 204 73 L 176 172 L 120 206 L 64 172 L 36 73 Z" fill="url(#shieldGrad)" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linejoin="round" />
+  </g>
+
+  <!-- Decorative Inner Geometric Pattern / Rays -->
+  <g opacity="0.15" stroke="#fef08a" stroke-width="1">
+    <circle cx="120" cy="115" r="65" />
+    <circle cx="120" cy="115" r="45" />
+    <line x1="120" y1="50" x2="120" y2="180" />
+    <line x1="55" y1="115" x2="185" y2="115" />
+    <line x1="74" y1="69" x2="166" y2="161" />
+    <line x1="166" y1="69" x2="74" y2="161" />
+  </g>
+
+  <!-- Laurel Wreath / Padi & Kapas (Left & Right) -->
+  <g fill="url(#goldGrad)" opacity="0.95">
+    <!-- Left Leaves -->
+    <path d="M 62 145 C 55 130 54 110 58 95 C 62 105 68 115 72 120 C 66 128 63 137 62 145 Z" />
+    <path d="M 52 118 C 46 105 48 90 54 78 C 58 88 64 96 66 102 C 60 108 55 114 52 118 Z" />
+    <path d="M 58 88 C 54 76 58 64 66 54 C 68 64 74 72 74 77 C 68 81 63 85 58 88 Z" />
+    <path d="M 72 64 C 70 54 76 44 86 36 C 86 46 89 54 88 58 C 82 60 76 62 72 64 Z" />
+
+    <!-- Right Leaves -->
+    <path d="M 178 145 C 185 130 186 110 182 95 C 178 105 172 115 168 120 C 174 128 177 137 178 145 Z" />
+    <path d="M 188 118 C 194 105 192 90 186 78 C 182 88 176 96 174 102 C 180 108 185 114 188 118 Z" />
+    <path d="M 182 88 C 186 76 182 64 174 54 C 172 64 166 72 166 77 C 172 81 177 85 182 88 Z" />
+    <path d="M 168 64 C 170 54 164 44 154 36 C 154 46 151 54 152 58 C 158 60 164 62 168 64 Z" />
+  </g>
+
+  <!-- Golden 5-Pointed Star (Pancasila Symbol) -->
+  <g filter="url(#glow)">
+    <polygon points="120,29 123.5,39 134,39 125.5,45.5 129,56 120,49.5 111,56 114.5,45.5 106,39 116.5,39" fill="url(#goldGrad)" stroke="#78350f" stroke-width="0.75" />
+  </g>
+
+  <!-- Upper Motto Arch Text -->
+  <text x="120" y="70" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8" font-weight="800" fill="#fef08a" text-anchor="middle" letter-spacing="2.5">KOTA TANGERANG</text>
+
+  <!-- Open Book Symbol (Jendela Ilmu Pengetahuan) -->
+  <g filter="url(#glow)">
+    <!-- Book Backing / Cover -->
+    <path d="M 120 142 C 104 135 84 136 68 141 L 68 146 C 85 141 104 140 120 147 C 136 140 155 141 172 146 L 172 141 C 156 136 136 135 120 142 Z" fill="#78350f" />
+    <!-- Left Page -->
+    <path d="M 119 140 C 103 133 84 133 70 138 L 70 121 C 84 116 103 116 119 122 Z" fill="url(#bookGrad)" stroke="#cbd5e1" stroke-width="0.8" />
+    <!-- Right Page -->
+    <path d="M 121 140 C 137 133 156 133 170 138 L 170 121 C 156 116 137 116 121 122 Z" fill="url(#bookGrad)" stroke="#cbd5e1" stroke-width="0.8" />
+    <!-- Page Text Lines Mockup -->
+    <path d="M 77 125 C 87 122 99 122 112 126 M 77 129 C 87 126 99 126 112 130 M 77 133 C 87 130 99 130 112 134" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" />
+    <path d="M 128 126 C 141 122 153 122 163 125 M 128 130 C 141 126 153 126 163 129 M 128 134 C 141 130 153 130 163 133" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" />
+    <!-- Book Spine -->
+    <line x1="120" y1="121" x2="120" y2="142" stroke="#64748b" stroke-width="1.5" />
+  </g>
+
+  <!-- Golden Torch (Obor Semangat Belajar) -->
+  <g filter="url(#glow)">
+    <!-- Torch Handle & Mount -->
+    <path d="M 115 125 L 125 125 L 123 145 L 117 145 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="0.75" />
+    <rect x="113" y="118" width="14" height="7" rx="1.5" fill="url(#goldGrad)" stroke="#78350f" stroke-width="0.75" />
+    <path d="M 110 118 L 130 118 L 126 111 L 114 111 Z" fill="url(#goldRim)" stroke="#78350f" stroke-width="0.75" />
+
+    <!-- Dynamic Flame -->
+    <!-- Outer Red/Orange Flame -->
+    <path d="M 120 74 C 127 86 133 93 131 105 C 130 111 125 113 120 113 C 115 113 110 111 109 105 C 107 93 113 86 120 74 Z" fill="url(#flameGrad)" />
+    <!-- Inner Yellow/Bright Flame Core -->
+    <path d="M 120 86 C 123 93 126 98 125 106 C 124 110 122 111 120 111 C 118 111 116 110 115 106 C 114 98 117 93 120 86 Z" fill="#fef08a" />
+  </g>
+
+  <!-- Bottom Banner / Ribbon -->
+  <g filter="url(#glow)">
+    <!-- Ribbon Shadow Tails -->
+    <path d="M 28 174 L 18 184 L 38 186 Z" fill="#581c87" opacity="0.3" />
+    <path d="M 212 174 L 222 184 L 202 186 Z" fill="#581c87" opacity="0.3" />
+    
+    <!-- Ribbon Left Fold -->
+    <path d="M 36 172 L 18 176 L 28 184 L 18 192 L 40 188 L 44 175 Z" fill="url(#goldRim)" stroke="#78350f" stroke-width="1" />
+    <!-- Ribbon Right Fold -->
+    <path d="M 204 172 L 222 176 L 212 184 L 222 192 L 200 188 L 196 175 Z" fill="url(#goldRim)" stroke="#78350f" stroke-width="1" />
+    <!-- Ribbon Under-fold shadows -->
+    <polygon points="38,183 48,174 48,187" fill="#78350f" />
+    <polygon points="202,183 192,174 192,187" fill="#78350f" />
+
+    <!-- Ribbon Main Body Front -->
+    <path d="M 38 168 Q 120 180 202 168 L 202 186 Q 120 198 38 186 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="1.2" />
+    <!-- Inner border of banner -->
+    <path d="M 42 171 Q 120 182 198 171" stroke="#fef9c3" stroke-width="0.8" fill="none" />
+    <path d="M 42 183 Q 120 194 198 183" stroke="#a16207" stroke-width="0.8" fill="none" />
+
+    <!-- Main Text on Ribbon -->
+    <text x="120" y="180" font-family="'Segoe UI', Roboto, 'Montserrat', Arial, sans-serif" font-size="11.5" font-weight="900" fill="#173b31" text-anchor="middle" letter-spacing="1.2">SMP NEGERI 2</text>
+  </g>
+
+  <!-- Sub-label below Ribbon -->
+  <text x="120" y="202" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="7.5" font-weight="700" fill="#e2e8f0" text-anchor="middle" letter-spacing="1.8">BERKARAKTER &amp; BERPRESTASI</text>
+</svg>

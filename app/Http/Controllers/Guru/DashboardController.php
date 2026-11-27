@@ -30,8 +30,14 @@ class DashboardController extends Controller
         $schedule = Schedule::query()
             ->where('teacher_id', $request->user()->id)
             ->whereKey($schedule->id)
-            ->with(['schoolClass', 'subject', 'materials', 'assignments' => fn ($query) => $query->withCount('submissions')])
-            ->withCount(['materials', 'assignments', 'attendances'])
+            ->with([
+                'schoolClass',
+                'subject',
+                'materials',
+                'assignments' => fn ($query) => $query->withCount('submissions'),
+                'quizzes' => fn ($query) => $query->withCount('submissions'),
+            ])
+            ->withCount(['materials', 'assignments', 'attendances', 'quizzes'])
             ->firstOrFail();
 
         return view('guru.schedules.show', compact('schedule'));

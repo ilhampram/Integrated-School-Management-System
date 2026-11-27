@@ -24,6 +24,11 @@ class StudentAssignmentController extends Controller
     public function storeSubmission(Request $request, Assignment $assignment): RedirectResponse
     {
         $assignment = $this->classAssignment($request, $assignment);
+
+        if (now()->greaterThan($assignment->deadline_date)) {
+            return back()->withErrors(['file' => 'Batas waktu pengumpulan tugas telah berakhir.']);
+        }
+
         $data = $request->validate([
             'file' => ['required', File::types(['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'zip', 'jpg', 'jpeg', 'png'])->max('20mb')],
         ]);

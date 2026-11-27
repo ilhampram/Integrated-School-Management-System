@@ -19,14 +19,21 @@
                     </p>
                 </div>
             @endif
-            <form method="POST" action="{{ route('siswa.assignments.submission.store', $assignment) }}" enctype="multipart/form-data" class="border-y border-[#dce5dc] bg-white px-5 py-5">
-                @csrf
-                <label for="file" class="mb-2 block text-sm font-medium text-[#273a31]">{{ $submission ? 'Unggah revisi jawaban' : 'Pilih file jawaban' }}</label>
-                <input id="file" name="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png" class="block w-full rounded-md border border-[#cbd7ce] bg-white text-sm text-[#526158] file:mr-4 file:border-0 file:bg-[#edf4ee] file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-[#205640] hover:file:bg-[#e5eee5]">
-                <p class="mt-2 text-xs text-[#748178]">PDF, Office, ZIP, JPG, atau PNG · Maksimal 20 MB</p>
-                @error('file')<p class="mt-2 text-sm text-[#a13d32]">{{ $message }}</p>@enderror
-                <button type="submit" class="mt-5 rounded-md bg-[#205640] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#173b31]">{{ $submission ? 'Kirim revisi' : 'Kumpulkan jawaban' }}</button>
-            </form>
+            @if (now()->greaterThan($assignment->deadline_date))
+                <div class="border-y border-[#dce5dc] bg-white px-5 py-5">
+                    <p class="text-sm font-semibold text-[#a13d32]">Batas waktu pengumpulan telah berakhir</p>
+                    <p class="mt-1 text-xs text-[#748178]">Tugas ini sudah melewati tenggat pada {{ $assignment->deadline_date->format('d/m/Y H:i') }}. Pengumpulan tidak lagi diterima.</p>
+                </div>
+            @else
+                <form method="POST" action="{{ route('siswa.assignments.submission.store', $assignment) }}" enctype="multipart/form-data" class="border-y border-[#dce5dc] bg-white px-5 py-5">
+                    @csrf
+                    <label for="file" class="mb-2 block text-sm font-medium text-[#273a31]">{{ $submission ? 'Unggah revisi jawaban' : 'Pilih file jawaban' }}</label>
+                    <input id="file" name="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png" class="block w-full rounded-md border border-[#cbd7ce] bg-white text-sm text-[#526158] file:mr-4 file:border-0 file:bg-[#edf4ee] file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-[#205640] hover:file:bg-[#e5eee5]">
+                    <p class="mt-2 text-xs text-[#748178]">PDF, Office, ZIP, JPG, atau PNG · Maksimal 20 MB</p>
+                    @error('file')<p class="mt-2 text-sm text-[#a13d32]">{{ $message }}</p>@enderror
+                    <button type="submit" class="mt-5 rounded-md bg-[#205640] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#173b31]">{{ $submission ? 'Kirim revisi' : 'Kumpulkan jawaban' }}</button>
+                </form>
+            @endif
         </section>
     </div>
 @endsection

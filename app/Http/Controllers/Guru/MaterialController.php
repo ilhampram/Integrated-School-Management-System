@@ -31,7 +31,11 @@ class MaterialController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
-            'file' => ['required', File::types(['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'zip', 'jpg', 'jpeg', 'png'])->max('20mb')],
+            'file' => [
+                'required',
+                File::types(['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'zip', 'jpg', 'jpeg', 'png', 'mp4', 'mov', 'avi', 'webm'])
+                    ->max('50mb'),
+            ],
         ]);
 
         /** @var UploadedFile $file */
@@ -63,6 +67,16 @@ class MaterialController extends Controller
         return $disk->download($material->file_path, $downloadName);
     }
 
+    public function stream(Request $request, Material $material): StreamedResponse
+    {
+        $material = Material::query()
+            ->whereKey($material->id)
+            ->whereHas('schedule', fn ($query) => $query->where('teacher_id', $request->user()->id))
+            ->firstOrFail();
+
+        return $this->streamVideo($material);
+    }
+
     public function destroy(Request $request, Material $material): RedirectResponse
     {
         $material = Material::query()
@@ -83,5 +97,21 @@ class MaterialController extends Controller
             ->where('teacher_id', $request->user()->id)
             ->whereKey($schedule->id)
             ->firstOrFail();
+    }
+
+    private function streamVideo(Material $material): StreamedResponse
+    {
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+        $mimeTypes = [
+            'mp4' => 'video/mp4',
+            'mov' => 'video/quicktime',
+            'avi' => 'video/x-msvideo',
+            'webm' => 'video/webm',
+        ];
+        $ext = strtolower(pathinfo($material->file_path, PATHINFO_EXTENSION));
+        $mime = $mimeTypes[$ext] ?? 'application/octet-stream';
+
+        return $disk->response($material->file_path, null, ['Content-Type' => $mime]);
     }
 }

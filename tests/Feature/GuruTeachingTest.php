@@ -250,7 +250,10 @@ class GuruTeachingTest extends TestCase
             ->get(route('guru.assignments.submissions.index', $assignment))
             ->assertOk()
             ->assertSee($student->name)
-            ->assertSee('Simpan nilai');
+            ->assertSee('Simpan nilai')
+            ->assertSee('Terkumpul')
+            ->assertSee('Sudah dinilai')
+            ->assertSee('Rata-rata nilai');
 
         $this->get(route('guru.submissions.download', $submission))->assertOk();
 

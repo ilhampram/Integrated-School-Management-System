@@ -18,12 +18,20 @@ class SubmissionController extends Controller
     public function index(Request $request, Assignment $assignment): View
     {
         $assignment = $this->ownedAssignment($request, $assignment);
+        $gradeSummary = $assignment->submissions()
+            ->whereNotNull('grade')
+            ->selectRaw('COUNT(*) AS graded_count, AVG(grade) AS average_grade')
+            ->first();
+        $submissionCount = $assignment->submissions()->count();
+        $gradedCount = (int) ($gradeSummary?->graded_count ?? 0);
+        $averageGrade = $gradeSummary?->average_grade === null ? null : (float) $gradeSummary->average_grade;
+
         $submissions = $assignment->submissions()
             ->with('student')
             ->orderBy('submitted_at')
             ->paginate(20);
 
-        return view('guru.submissions.index', compact('assignment', 'submissions'));
+        return view('guru.submissions.index', compact('assignment', 'submissions', 'submissionCount', 'gradedCount', 'averageGrade'));
     }
 
     public function download(Request $request, Submission $submission): StreamedResponse

@@ -46,15 +46,18 @@ class StudentDashboardController extends Controller
 
     public function show(Request $request, Schedule $schedule): View
     {
+        $student = $request->user();
+
         $schedule = Schedule::query()
-            ->where('class_id', $request->user()->class_id)
+            ->where('class_id', $student->class_id)
             ->whereKey($schedule->id)
             ->with([
                 'schoolClass',
                 'subject',
                 'teacher',
                 'materials',
-                'assignments.submissions' => fn ($query) => $query->where('student_id', $request->user()->id),
+                'assignments.submissions' => fn ($query) => $query->where('student_id', $student->id),
+                'quizzes.submissions' => fn ($query) => $query->where('student_id', $student->id),
             ])
             ->firstOrFail();
 

@@ -137,6 +137,48 @@ class StudentExperienceTest extends TestCase
         $disk->assertExists($submission->fresh()->file_path);
     }
 
+    public function test_student_cannot_submit_or_replace_assignment_after_deadline(): void
+    {
+        Storage::fake('local');
+        $studentClass = SchoolClass::create(['class_name' => '8F', 'academic_year' => '2026/2027']);
+        $student = User::factory()->create(['role' => 'siswa', 'class_id' => $studentClass->id]);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $subject = Subject::create(['subject_code' => 'FIS', 'subject_name' => 'Fisika']);
+        $schedule = $this->createSchedule($teacher, $studentClass, $subject, 'Jumat', '08:00');
+        $assignment = $this->createAssignment($schedule, 'Laporan praktikum', 'Kumpulkan laporan.');
+        $assignment->update(['deadline_date' => now()->subMinute()]);
+
+        $this->actingAs($student)
+            ->get(route('siswa.assignments.show', $assignment))
+            ->assertOk()
+            ->assertSee('Batas waktu pengumpulan telah berakhir')
+            ->assertDontSee('Kumpulkan jawaban');
+
+        $this->post(route('siswa.assignments.submission.store', $assignment), [
+            'file' => UploadedFile::fake()->create('terlambat.pdf', 10, 'application/pdf'),
+        ])->assertSessionHasErrors('file');
+
+        $this->assertDatabaseCount('submissions', 0);
+
+        $existingSubmission = Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'file_path' => 'submissions/jawaban-sebelumnya.pdf',
+            'submitted_at' => now()->subHour(),
+            'grade' => 85,
+        ]);
+        Storage::disk('local')->put($existingSubmission->file_path, 'Jawaban sebelumnya');
+
+        $this->post(route('siswa.assignments.submission.store', $assignment), [
+            'file' => UploadedFile::fake()->create('revisi-terlambat.pdf', 10, 'application/pdf'),
+        ])->assertSessionHasErrors('file');
+
+        $this->assertDatabaseCount('submissions', 1);
+        $this->assertSame('submissions/jawaban-sebelumnya.pdf', $existingSubmission->fresh()->file_path);
+        $this->assertSame('85.00', $existingSubmission->fresh()->grade);
+        Storage::disk('local')->assertExists('submissions/jawaban-sebelumnya.pdf');
+    }
+
     public function test_student_report_contains_only_their_attendance_and_grades(): void
     {
         $schoolClass = SchoolClass::create(['class_name' => '9A', 'academic_year' => '2026/2027']);
