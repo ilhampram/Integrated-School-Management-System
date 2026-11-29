@@ -124,8 +124,19 @@
 
                 if (totalSeconds <= 0) {
                     clearInterval(timerInterval);
-                    alert('Waktu ujian telah habis! Jawaban Anda akan otomatis dikumpulkan.');
-                    form.submit();
+                    if (window.openModal) {
+                        window.openModal({
+                            title: 'Waktu Ujian Habis',
+                            message: 'Waktu pengerjaan ujian telah berakhir. Seluruh lembar jawaban Anda akan otomatis dikumpulkan ke server.',
+                            confirmText: 'Kumpulkan Sekarang',
+                            cancelText: null,
+                            type: 'warning',
+                            onConfirm: () => form.submit()
+                        });
+                        setTimeout(() => form.submit(), 3500);
+                    } else {
+                        form.submit();
+                    }
                 } else {
                     totalSeconds--;
                 }

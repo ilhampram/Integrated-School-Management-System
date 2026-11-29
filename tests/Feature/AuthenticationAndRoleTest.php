@@ -74,8 +74,8 @@ class AuthenticationAndRoleTest extends TestCase
     {
         $labels = [
             'admin' => ['Ringkasan admin', 'Pengguna'],
-            'guru' => ['Ringkasan guru', 'Jadwal mengajar'],
-            'siswa' => ['Ringkasan siswa', 'Study planner'],
+            'guru' => ['Jadwal mengajar'],
+            'siswa' => ['Study planner', 'Nilai dan presensi'],
         ];
 
         $response = $this->actingAs(User::factory()->create(['role' => $role]))

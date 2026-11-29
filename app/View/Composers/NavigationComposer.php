@@ -24,16 +24,15 @@ class NavigationComposer
             ],
             'guru' => [
                 'label' => 'Guru',
-                'menu' => 'Ringkasan guru',
-                'items' => [
-                    ['label' => 'Jadwal mengajar', 'route' => 'guru.dashboard', 'active' => 'guru.*', 'icon' => 'teaching'],
-                ],
+                'menu' => 'Jadwal mengajar',
+                'icon' => 'teaching',
+                'items' => [],
             ],
             default => [
                 'label' => 'Siswa',
-                'menu' => 'Ringkasan siswa',
+                'menu' => 'Study planner',
+                'icon' => 'planner',
                 'items' => [
-                    ['label' => 'Study planner', 'route' => 'siswa.dashboard', 'active' => 'siswa.dashboard', 'icon' => 'planner'],
                     ['label' => 'Nilai dan presensi', 'route' => 'siswa.report', 'active' => 'siswa.report', 'icon' => 'report'],
                 ],
             ],
@@ -42,6 +41,7 @@ class NavigationComposer
         $view->with([
             'roleLabel' => $roleDetails['label'],
             'navigationLabel' => $roleDetails['menu'],
+            'navigationIcon' => $roleDetails['icon'] ?? 'home',
             'navigationItems' => $roleDetails['items'],
         ]);
     }

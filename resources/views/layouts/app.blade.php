@@ -36,15 +36,28 @@
 
                 <nav aria-label="Navigasi utama" class="space-y-1.5">
                     @php
-                        $isDashboardRoute = request()->routeIs('admin.dashboard') || request()->routeIs('guru.dashboard') || request()->routeIs('siswa.dashboard') || (request()->routeIs('dashboard'));
+                        $isDashboardRoute = request()->routeIs('admin.dashboard')
+                            || request()->routeIs('guru.*')
+                            || (request()->routeIs('siswa.*') && !request()->routeIs('siswa.report'))
+                            || request()->routeIs('dashboard');
                     @endphp
 
                     <a href="{{ route('dashboard') }}"
                        @if($isDashboardRoute) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition {{ $isDashboardRoute ? 'bg-emerald-600 text-white shadow-xs shadow-emerald-950/30' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                        <svg class="size-5 shrink-0 {{ $isDashboardRoute ? 'text-white' : 'text-emerald-400/80' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                        </svg>
+                        @if (($navigationIcon ?? '') === 'teaching')
+                            <svg class="size-5 shrink-0 {{ $isDashboardRoute ? 'text-white' : 'text-emerald-400/80' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        @elseif (($navigationIcon ?? '') === 'planner')
+                            <svg class="size-5 shrink-0 {{ $isDashboardRoute ? 'text-white' : 'text-emerald-400/80' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                            </svg>
+                        @else
+                            <svg class="size-5 shrink-0 {{ $isDashboardRoute ? 'text-white' : 'text-emerald-400/80' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                            </svg>
+                        @endif
                         <span>{{ $navigationLabel }}</span>
                     </a>
 
@@ -148,7 +161,7 @@
                         </div>
                     </a>
 
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-confirm="Keluar dari akun Anda? Anda harus masuk kembali untuk mengakses portal sekolah.">
                         @csrf
                         <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/20">
                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -191,6 +204,64 @@
             </main>
         </div>
 
+        {{-- Global Themed Confirmation & Alert Modal --}}
+        <div id="app-modal"
+             class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-200 opacity-0"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="app-modal-title">
+            <div id="app-modal-card"
+                 class="relative w-full max-w-md transform rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xl shadow-slate-950/20 transition-all duration-200 scale-95 opacity-0 sm:p-7">
+                <button type="button"
+                        id="app-modal-close-x"
+                        class="absolute right-4 top-4 rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                        aria-label="Tutup dialog">
+                    <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <div class="flex items-start gap-4">
+                    {{-- Danger Icon --}}
+                    <div id="app-modal-icon-danger" class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 border border-rose-200/80 text-rose-600 shadow-2xs">
+                        <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                        </svg>
+                    </div>
+                    {{-- Warning Icon --}}
+                    <div id="app-modal-icon-warning" class="hidden flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 shadow-2xs">
+                        <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    {{-- Primary / Success Icon --}}
+                    <div id="app-modal-icon-primary" class="hidden flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 shadow-2xs">
+                        <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+
+                    <div class="min-w-0 flex-1 pt-0.5">
+                        <h3 id="app-modal-title" class="text-base font-bold text-slate-900 leading-6">Konfirmasi Tindakan</h3>
+                        <p id="app-modal-message" class="mt-2 text-sm text-slate-600 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-end gap-2.5 sm:mt-7">
+                    <button type="button"
+                            id="app-modal-cancel-btn"
+                            class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition focus:outline-none focus:ring-2 focus:ring-slate-300">
+                        Batal
+                    </button>
+                    <button type="button"
+                            id="app-modal-confirm-btn"
+                            class="inline-flex items-center justify-center rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-rose-700 transition focus:outline-none focus:ring-2 focus:ring-rose-500/20">
+                        Ya, Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <script>
             function toggleMobileSidebar() {
                 const sidebar = document.getElementById('sidebar');
@@ -198,6 +269,139 @@
                 sidebar.classList.toggle('-translate-x-full');
                 backdrop.classList.toggle('hidden');
             }
+
+            // Global Themed Modal System
+            window.openModal = function({
+                title = 'Konfirmasi Tindakan',
+                message = '',
+                confirmText = 'Lanjutkan',
+                cancelText = 'Batal',
+                type = 'primary',
+                onConfirm = null,
+                onCancel = null
+            } = {}) {
+                const modal = document.getElementById('app-modal');
+                const card = document.getElementById('app-modal-card');
+                const titleEl = document.getElementById('app-modal-title');
+                const msgEl = document.getElementById('app-modal-message');
+                const confirmBtn = document.getElementById('app-modal-confirm-btn');
+                const cancelBtn = document.getElementById('app-modal-cancel-btn');
+                const closeX = document.getElementById('app-modal-close-x');
+                const iconDanger = document.getElementById('app-modal-icon-danger');
+                const iconWarning = document.getElementById('app-modal-icon-warning');
+                const iconPrimary = document.getElementById('app-modal-icon-primary');
+
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                confirmBtn.textContent = confirmText;
+
+                if (cancelText) {
+                    cancelBtn.textContent = cancelText;
+                    cancelBtn.classList.remove('hidden');
+                } else {
+                    cancelBtn.classList.add('hidden');
+                }
+
+                iconDanger.classList.toggle('hidden', type !== 'danger');
+                iconWarning.classList.toggle('hidden', type !== 'warning');
+                iconPrimary.classList.toggle('hidden', type !== 'primary');
+
+                if (type === 'danger') {
+                    confirmBtn.className = 'inline-flex items-center justify-center rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-rose-700 transition focus:outline-none focus:ring-2 focus:ring-rose-500/20';
+                } else if (type === 'warning') {
+                    confirmBtn.className = 'inline-flex items-center justify-center rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 transition focus:outline-none focus:ring-2 focus:ring-amber-500/20';
+                } else {
+                    confirmBtn.className = 'inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition focus:outline-none focus:ring-2 focus:ring-emerald-500/20';
+                }
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                requestAnimationFrame(() => {
+                    modal.classList.remove('opacity-0');
+                    card.classList.remove('scale-95', 'opacity-0');
+                    card.classList.add('scale-100', 'opacity-100');
+                });
+
+                const closeModal = () => {
+                    card.classList.remove('scale-100', 'opacity-100');
+                    card.classList.add('scale-95', 'opacity-0');
+                    modal.classList.add('opacity-0');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }, 150);
+                    document.removeEventListener('keydown', handleEsc);
+                };
+
+                const handleEsc = (e) => {
+                    if (e.key === 'Escape') {
+                        closeModal();
+                        if (typeof onCancel === 'function') onCancel();
+                    }
+                };
+                document.addEventListener('keydown', handleEsc);
+
+                confirmBtn.onclick = () => {
+                    closeModal();
+                    if (typeof onConfirm === 'function') onConfirm();
+                };
+
+                cancelBtn.onclick = () => {
+                    closeModal();
+                    if (typeof onCancel === 'function') onCancel();
+                };
+
+                closeX.onclick = () => {
+                    closeModal();
+                    if (typeof onCancel === 'function') onCancel();
+                };
+
+                modal.onclick = (e) => {
+                    if (e.target === modal) {
+                        closeModal();
+                        if (typeof onCancel === 'function') onCancel();
+                    }
+                };
+            };
+
+            // Intercept all submit events that have onsubmit="return confirm(...)" or data-confirm
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!form || form.dataset.modalConfirmed === 'true') {
+                    if (form) delete form.dataset.modalConfirmed;
+                    return;
+                }
+
+                let message = form.getAttribute('data-confirm');
+                if (!message && form.hasAttribute('onsubmit')) {
+                    const onsubmitText = form.getAttribute('onsubmit');
+                    const match = onsubmitText.match(/confirm\s*\(\s*(['"])(.*?)\1\s*\)/);
+                    if (match) {
+                        message = match[2];
+                    }
+                }
+
+                if (message) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+
+                    const isDelete = (form.method && form.querySelector('input[name="_method"][value="DELETE"]'))
+                        || form.querySelector('button[class*="rose"]')
+                        || /hapus|delete/i.test(message);
+
+                    window.openModal({
+                        title: isDelete ? 'Konfirmasi Hapus' : 'Konfirmasi Tindakan',
+                        message: message,
+                        confirmText: isDelete ? 'Ya, Hapus' : 'Ya, Lanjutkan',
+                        cancelText: 'Batal',
+                        type: isDelete ? 'danger' : 'primary',
+                        onConfirm: () => {
+                            form.dataset.modalConfirmed = 'true';
+                            form.submit();
+                        }
+                    });
+                }
+            }, true);
         </script>
     </body>
 </html>

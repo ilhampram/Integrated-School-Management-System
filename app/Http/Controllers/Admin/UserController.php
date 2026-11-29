@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -107,8 +108,14 @@ class UserController extends Controller
             return back()->withErrors(['user' => 'Admin terakhir tidak dapat dihapus.']);
         }
 
-        if ($user->teachingSchedules()->exists() || $user->attendances()->exists() || $user->submissions()->exists()) {
-            return back()->withErrors(['user' => 'Akun memiliki jadwal atau riwayat akademik sehingga tidak dapat dihapus.']);
+        if ($user->role === 'guru' && $user->teachingSchedules()->exists()) {
+            return back()->withErrors(['user' => 'Guru masih memiliki jadwal mengajar aktif sehingga tidak dapat dihapus.']);
+        }
+
+        foreach ($user->submissions as $submission) {
+            if ($submission->file_path) {
+                Storage::disk('local')->delete($submission->file_path);
+            }
         }
 
         $user->delete();

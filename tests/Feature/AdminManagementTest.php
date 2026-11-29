@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Attendance;
 use App\Models\Schedule;
 use App\Models\SchoolClass;
 use App\Models\Subject;
@@ -89,6 +90,42 @@ class AdminManagementTest extends TestCase
             ->assertRedirect(route('admin.users.index'));
 
         $this->assertDatabaseMissing('users', ['id' => $student->id]);
+    }
+
+    public function test_admin_can_delete_student_with_academic_records(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $schoolClass = SchoolClass::create(['class_name' => '7A', 'academic_year' => '2026/2027']);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        $subject = Subject::create(['subject_code' => 'MAT', 'subject_name' => 'Matematika']);
+        $schedule = Schedule::create([
+            'class_id' => $schoolClass->id,
+            'subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'day' => 'Senin',
+            'start_time' => '07:30',
+            'end_time' => '09:00',
+        ]);
+
+        $student = User::factory()->create([
+            'role' => 'siswa',
+            'class_id' => $schoolClass->id,
+        ]);
+
+        Attendance::create([
+            'schedule_id' => $schedule->id,
+            'student_id' => $student->id,
+            'date' => now()->toDateString(),
+            'status' => 'hadir',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $student))
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('status', 'Akun berhasil dihapus.');
+
+        $this->assertDatabaseMissing('users', ['id' => $student->id]);
+        $this->assertDatabaseMissing('attendances', ['student_id' => $student->id]);
     }
 
     public function test_admin_cannot_change_role_of_user_with_academic_records(): void
